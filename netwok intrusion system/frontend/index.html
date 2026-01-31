@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NIDS – Intrusion Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+        .container {
+            width: 500px;
+            margin: 60px auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .normal {
+            color: green;
+        }
+        .attack {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Network Intrusion Detection</h2>
+
+    <!-- Minimal Inputs (demo purpose) -->
+    <input type="number" id="duration" placeholder="Duration" value="0">
+    <input type="number" id="protocol_type" placeholder="Protocol Type" value="1">
+    <input type="number" id="service" placeholder="Service" value="22">
+    <input type="number" id="flag" placeholder="Flag" value="9">
+    <input type="number" id="src_bytes" placeholder="Source Bytes" value="491">
+    <input type="number" id="dst_bytes" placeholder="Destination Bytes" value="0">
+
+    <button onclick="predict()">Predict</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+function predict() {
+
+    const data = {
+        duration: Number(document.getElementById("duration").value),
+        protocol_type: Number(document.getElementById("protocol_type").value),
+        service: Number(document.getElementById("service").value),
+        flag: Number(document.getElementById("flag").value),
+        src_bytes: Number(document.getElementById("src_bytes").value),
+        dst_bytes: Number(document.getElementById("dst_bytes").value),
+
+        land:0, wrong_fragment:0, urgent:0, hot:0,
+        num_failed_logins:0, logged_in:1, num_compromised:0,
+        root_shell:0, su_attempted:0, num_root:0,
+        num_file_creations:0, num_shells:0, num_access_files:0,
+        num_outbound_cmds:0, is_host_login:0, is_guest_login:0,
+        count:2, srv_count:2, serror_rate:0, srv_serror_rate:0,
+        rerror_rate:0, srv_rerror_rate:0, same_srv_rate:1,
+        diff_srv_rate:0, srv_diff_host_rate:0,
+        dst_host_count:150, dst_host_srv_count:25,
+        dst_host_same_srv_rate:0.17, dst_host_diff_srv_rate:0.03,
+        dst_host_same_src_port_rate:0.17,
+        dst_host_srv_diff_host_rate:0,
+        dst_host_serror_rate:0, dst_host_srv_serror_rate:0,
+        dst_host_rerror_rate:0, dst_host_srv_rerror_rate:0
+    };
+
+    fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+        const div = document.getElementById("result");
+        if (result.prediction === "Attack") {
+            div.className = "result attack";
+        } else {
+            div.className = "result normal";
+        }
+        div.innerHTML = `
+            Prediction: ${result.prediction}<br>
+            Confidence: ${result.confidence}
+        `;
+    })
+    .catch(err => {
+        document.getElementById("result").innerHTML = "Error connecting to backend";
+    });
+}
+</script>
+</body>
+</html>
